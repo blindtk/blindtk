@@ -98,12 +98,12 @@ genuinely needs it, and tools that call home (a compromised-password
 check via k-anonymity, a header self-scan) labeled as such instead of
 pretending to run entirely in the browser. The one piece that does need
 a server — a honeypot logging automated scanning against decoy
-endpoints — runs on its own VPS
-([`honeypot-vps-infra`](https://github.com/blindtk/honeypot-vps-infra),
-decision recorded in ADR 0022). What it observes is published as an open
-threat-intelligence feed at [intel.danielmala.co](https://intel.danielmala.co),
-with a page per address and machine-readable exports in MISP and STIX
-formats. None of this is asserted on faith — the site's
+endpoints — runs on dedicated infrastructure, separate from the site
+itself. What it observes is published as an open threat-intelligence
+feed at [intel.danielmala.co](https://intel.danielmala.co), with a page
+per address and machine-readable exports in MISP and STIX formats. The
+site's own API (breach check, request mirror, Cloudflare panels) stays
+on a Cloudflare Worker. None of this is asserted on faith — the site's
 *Evidence* page deep-links the commits, workflows, and a live header
 scan behind each claim.
 
