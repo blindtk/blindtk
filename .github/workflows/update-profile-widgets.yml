@@ -223,18 +223,25 @@ jobs:
           # injeção de template (mesmo padrão do verify-headers.yml do personal-site,
           # auditado pelo zizmor)
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Um erro da API (HTTP, ou `errors` do GraphQL com HTTP 200) dá "null"
+        # ou vazio, e o badge sairia "null" sem nada falhar: só passa um número.
         run: |
-          COUNT=$(curl -sS -H "Authorization: bearer ${GH_TOKEN}" \
+          set -euo pipefail
+          COUNT=$(curl -fsS -H "Authorization: bearer ${GH_TOKEN}" \
             -H "Content-Type: application/json" \
             -d '{"query":"query { user(login: \"blindtk\") { starredRepositories { totalCount } } }"}' \
             https://api.github.com/graphql | jq -r '.data.user.starredRepositories.totalCount')
+          if ! [[ "$COUNT" =~ ^[0-9]+$ ]]; then
+            echo "::error::contagem de repositórios com estrela inválida: '${COUNT}'"
+            exit 1
+          fi
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
 
       - name: Gerar e validar badge de repositórios com estrela
         env:
           STAR_COUNT: ${{ steps.starred.outputs.count }}
         run: |
-          curl -sS -o assets/stars-given.svg \
+          curl -fsS -o assets/stars-given.svg \
             "https://img.shields.io/badge/Repos%20starred-${STAR_COUNT}-15803d?style=flat-square&labelColor=0a0d11"
           # 15803d em vez de 3ddc84: o shields.io escreve sempre o texto do
           # badge a branco, e branco sobre 3ddc84 (verde claro, usado no
