@@ -73,6 +73,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # O gitleaks lê o `git log -p`, que não mostra nada de um ficheiro que tome
+      # por binário: com um byte NUL, ou marcado `-diff` num .gitattributes. Um
+      # segredo aí passava. O info/attributes ganha ao .gitattributes.
+      - name: Let gitleaks read every file as text
+        run: echo '* diff' > .git/info/attributes
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
