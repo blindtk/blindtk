@@ -10,6 +10,24 @@ chain itself: `update-profile-widgets.yml` runs with `permissions:
 contents: write` in the job that commits, and its `generate` job runs
 third-party code (the stats action, the trophy generator) before that.
 
+## Threat model
+
+**Reviewed:** 2026-12-26. Updated in the same PR that changes a workflow's
+permissions or what it runs.
+
+What is protected is the profile itself: what it says in the owner's name, and
+the token that can change it.
+
+| Path | What stops it |
+| --- | --- |
+| The stats action or the trophy generator is compromised | Pinned by SHA; the `generate` job that runs them has a read-only token |
+| What they generate is bad | It reaches `main` only through a PR a person approves after looking at the images |
+| A workflow gains permissions | `permissions: {}` by default; `zizmor` is a required check |
+| A secret is committed | `gitleaks` on every push and PR |
+
+Accepted: a compromised generator can still draw something wrong in an SVG,
+and the approval is what catches it.
+
 ## How to report a vulnerability
 
 Report **privately**, never in a public Issue (an Issue exposes the flaw
